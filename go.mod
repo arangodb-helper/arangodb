@@ -1,6 +1,6 @@
 module github.com/arangodb-helper/arangodb
 
-go 1.26.11
+go 1.27.5
 
 require (
 	github.com/arangodb-helper/go-certificates v0.0.0-20261125033704-e6332d938d79
