@@ -42,8 +42,9 @@ REPOPATH := $(ORGPATH)/$(REPONAME)
 ALPINE_IMAGE ?= alpine:3.23
 
 GOPATH := $(GOBUILDDIR)
-GOVERSION := 1.26.11
-GOIMAGE ?= golang:$(GOVERSION)-alpine3.23
+GOVERSION := 1.27.5
+# Go 1.27.5 images are published for Alpine 3.24 and 3.25. The runtime image stays Alpine 3.23.
+GOIMAGE ?= golang:$(GOVERSION)-alpine3.25
 
 GOOS ?= linux
 GOARCH ?= amd64
