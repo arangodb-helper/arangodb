@@ -1,6 +1,8 @@
 # ArangoDB Starter Changelog
 
 ## [master](https://github.com/arangodb-helper/arangodb/tree/master) (N/A)
+- Bump Go version from 1.26.11 to 1.27.5 for stdlib CVE fixes (CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053). CVE-2026-97050 is fixed only in 1.27.5.
+- Bump `golang.org/x/net` from v0.62.0 to v0.64.0 for CVE-2026-97044 and CVE-2026-97047. This also moves `golang.org/x/sys` to v0.50.0, `golang.org/x/term` to v0.48.0, and `golang.org/x/text` to v0.44.0.
 - Bump `github.com/arangodb-helper/go-certificates` so Java keystore creation uses `github.com/pavlo-v-chernykh/keystore-go/v4` v4.5.0 for CVE-2026-76101
 - Bump Go version from 1.26.10 to 1.26.11 for the stdlib net/http CVE fix (GO-2026-6859)
 - Report a non-zero arangod exit during database auto-upgrade as a failed plan with the exit code and ERROR/FATAL lines from that attempt, keep the failed server stopped until an explicit retry, and retry standalone or sole-agent failures locally when the plan cannot be stored.
