@@ -1,5 +1,6 @@
 ARG IMAGE
 FROM ${IMAGE}
+RUN apk upgrade --no-cache
 
 ARG TARGETARCH
 COPY bin/linux/${TARGETARCH}/arangodb /app/
