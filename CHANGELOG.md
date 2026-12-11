@@ -1,6 +1,7 @@
 # ArangoDB Starter Changelog
 
 ## [master](https://github.com/arangodb-helper/arangodb/tree/master) (N/A)
+- Bump Go version from 1.26.11 to 1.27.5 for stdlib CVE fixes (CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053). CVE-2026-97050 is fixed only in 1.27.5.
 
 ## [v0.18.36](https://github.com/arangodb-helper/arangodb/tree/0.18.36) (2026-11-25)
 - Bump `github.com/arangodb-helper/go-certificates` so Java keystore creation uses `github.com/pavlo-v-chernykh/keystore-go/v4` v4.5.0 for CVE-2026-76101
