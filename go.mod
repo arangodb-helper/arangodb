@@ -4,8 +4,8 @@ go 1.27.5
 
 require (
 	github.com/arangodb-helper/go-certificates v0.0.0-20261125033704-e6332d938d79
-	github.com/arangodb/go-driver/v2 v2.4.1
-	github.com/arangodb/go-upgrade-rules v0.0.0-20260330065022-e2aeb2c0d38a
+	github.com/arangodb/go-driver/v2 v2.4.2
+	github.com/arangodb/go-upgrade-rules v0.0.0-20261211075106-c145c8129f10
 	github.com/cenkalti/backoff v2.2.1+incompatible
 	github.com/coreos/go-semver v0.3.1
 	github.com/dchest/uniuri v1.2.0
