@@ -1,6 +1,7 @@
 # ArangoDB Starter Changelog
 
 ## [master](https://github.com/arangodb-helper/arangodb/tree/master) (N/A)
+- Run `apk upgrade` when building the Docker image, so the Alpine 3.23 base gets the busybox, OpenSSL and zlib fixes the `alpine:3.23` tag does not have yet (CVE-2026-140044, CVE-2026-107494, CVE-2026-124709 and others)
 - Update `github.com/arangodb/go-upgrade-rules` to v0.0.0-20261211075106-c145c8129f10: an upgrade to ArangoDB 4.0 now requires at least 3.12.10. Upgrades from 3.12.0–3.12.9, including their hotfixes, are rejected with `Upgrade to 4.0 requires at least 3.12.10`. This replaces the temporary rule that allowed any 3.12.x. Also bumps `github.com/arangodb/go-driver/v2` from v2.4.1 to v2.4.2.
 - Bump Go version from 1.26.11 to 1.27.5 for stdlib CVE fixes (CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053). CVE-2026-97050 is fixed only in 1.27.5.
 - Bump `golang.org/x/net` from v0.62.0 to v0.64.0 for CVE-2026-97044 and CVE-2026-97047. This also moves `golang.org/x/sys` to v0.50.0, `golang.org/x/term` to v0.48.0, and `golang.org/x/text` to v0.44.0.
