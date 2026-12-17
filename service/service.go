@@ -305,7 +305,6 @@ func (s *Service) HandleGoodbye(id string, force bool) (peerRemoved bool, err er
 		return false, maskAny(err)
 	}
 
-	graceful := true
 	// Remove dbserver from cluster (if any)
 	if peer.HasDBServer() {
 		shutdownServer := func() error {
@@ -337,7 +336,7 @@ func (s *Service) HandleGoodbye(id string, force bool) (peerRemoved bool, err er
 				// Wait a bit
 				time.Sleep(time.Millisecond * 250)
 			}
-			if err := sc.Shutdown(ctx, sid, &graceful); err != nil {
+			if err := sc.ShutdownWithOptions(ctx, &driver.ShutdownOptions{RemoveFromCluster: true}); err != nil {
 				s.log.Warn().Err(err).Msgf("Shutdown request of dbserver %s failed", sid)
 				return maskAny(err)
 			}
@@ -367,7 +366,7 @@ func (s *Service) HandleGoodbye(id string, force bool) (peerRemoved bool, err er
 			}
 			// Remove coordinator from cluster
 			s.log.Info().Msgf("Removing coordinator %s from cluster", sid)
-			if err := sc.Shutdown(ctx, sid, &graceful); err != nil {
+			if err := sc.ShutdownWithOptions(ctx, &driver.ShutdownOptions{RemoveFromCluster: true}); err != nil {
 				s.log.Warn().Err(err).Msgf("Shutdown request of coordinator %s failed", sid)
 				return maskAny(err)
 			}
