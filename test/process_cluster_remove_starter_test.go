@@ -42,9 +42,9 @@ func TestProcessClusterRemoveStarter(t *testing.T) {
 
 	joins := "localhost:6000,localhost:7000,localhost:8000"
 	members := map[int]MembersConfig{
-		6000: {"node1", 6000, SetUniqueDataDir(t), BoolPtr(true), nil},
-		7000: {"node2", 7000, SetUniqueDataDir(t), BoolPtr(true), nil},
-		8000: {"node3", 8000, SetUniqueDataDir(t), BoolPtr(true), nil},
+		6000: {"node1", 6000, t.TempDir(), BoolPtr(true), nil},
+		7000: {"node2", 7000, t.TempDir(), BoolPtr(true), nil},
+		8000: {"node3", 8000, t.TempDir(), BoolPtr(true), nil},
 	}
 	for port, m := range members {
 		m.Process = spawnMemberProcess(t, m.Port, m.DataDir, joins, "--cluster.start-agent=true")
@@ -54,7 +54,7 @@ func TestProcessClusterRemoveStarter(t *testing.T) {
 	waitForCluster(t, members, time.Now())
 
 	// A peer with an agent cannot be removed, so the leaving starter runs without one.
-	leaving := MembersConfig{"node4", 9000, SetUniqueDataDir(t), BoolPtr(false), nil}
+	leaving := MembersConfig{"node4", 9000, t.TempDir(), BoolPtr(false), nil}
 	leaving.Process = spawnMemberProcess(t, leaving.Port, leaving.DataDir, joins, "--cluster.start-agent=false")
 	defer closeProcess(t, leaving.Process, leaving.ID)
 	waitForCluster(t, map[int]MembersConfig{leaving.Port: leaving}, time.Now())
@@ -71,8 +71,12 @@ func TestProcessClusterRemoveStarter(t *testing.T) {
 	for _, serverType := range []client.ServerType{client.ServerTypeDBServer, client.ServerTypeCoordinator} {
 		c, err := CreateClient(t, leavingEndpoint, serverType, nil)
 		require.NoError(t, err)
-		id, err := c.ServerID(ctx)
-		require.NoError(t, err)
+		// The server can still be in startup mode, in which it answers with 503.
+		var id string
+		require.Eventually(t, func() bool {
+			id, err = c.ServerID(ctx)
+			return err == nil
+		}, time.Minute, time.Second, "%s of the leaving starter is not ready", serverType)
 		leavingServers = append(leavingServers, driver.ServerID(id))
 	}
 
