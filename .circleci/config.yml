@@ -97,16 +97,38 @@ jobs:
             echo 'export PATH=/usr/local/go/bin:$PATH' >> "$BASH_ENV"
             go version
       - run:
+          # The release pushes straight to protected branches, so the App must be a bypass actor in their ruleset.
+          name: Mint GitHub App installation token
+          command: |
+            set -euo pipefail
+            : "${RELEASER_APP_ID:?not set, attach the CircleCI context github-release}"
+            : "${RELEASER_APP_PRIVATE_KEY_B64:?not set, attach the CircleCI context github-release}"
+            key="$(mktemp)"
+            trap 'rm -f "$key"' EXIT
+            printf '%s' "$RELEASER_APP_PRIVATE_KEY_B64" | base64 -d > "$key"
+            b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+            now="$(date +%s)"
+            header="$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)"
+            payload="$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 60))" "$((now + 540))" "$RELEASER_APP_ID" | b64url)"
+            signature="$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -sign "$key" -binary | b64url)"
+            jwt="$header.$payload.$signature"
+            api="https://api.github.com"
+            installation_id="$(curl -sS --fail-with-body -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" \
+              "$api/repos/${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}/installation" \
+              | grep -m1 -o '"id": *[0-9]\+' | tr -dc '0-9')"
+            token="$(curl -sS --fail-with-body -X POST -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" \
+              -d "{\"repositories\":[\"${CIRCLE_PROJECT_REPONAME}\"],\"permissions\":{\"contents\":\"write\"}}" \
+              "$api/app/installations/$installation_id/access_tokens" \
+              | sed -n 's/.*"token": *"\([^"]*\)".*/\1/p')"
+            [ -n "$token" ] || { echo "no installation token returned"; exit 1; }
+            echo "export GITHUB_TOKEN=$token" >> "$BASH_ENV"
+      - run:
           name: Publish release (see MAINTAINERS.md)
           command: |
             set -euo pipefail
 
             if [ -z "${DOCKER_HUB_USER:-}" ] || [ -z "${DOCKER_HUB_PASSWORD:-}" ]; then
               echo "Docker Hub credentials missing: set DOCKER_HUB_USER and DOCKER_HUB_PASSWORD (docker-hub context)."
-              exit 1
-            fi
-            if [ -z "${RELEASER_GITHUB_TOKEN:-}" ]; then
-              echo "RELEASER_GITHUB_TOKEN missing: add it to the github-release context."
               exit 1
             fi
 
@@ -120,7 +142,6 @@ jobs:
             docker buildx inspect --bootstrap
 
             (
-              export GITHUB_TOKEN="${RELEASER_GITHUB_TOKEN}"
               export PATH="/usr/local/go/bin:${PATH}"
 
               git config --global user.email "team.go@arangodb.com"
@@ -129,7 +150,7 @@ jobs:
               # Git 2.37+: plain "git push" sets upstream when missing (release tool uses "git push" after commit).
               git config --global push.autoSetupRemote true
 
-              git remote set-url origin "https://${GITHUB_TOKEN}@github.com/arangodb-helper/arangodb"
+              git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/arangodb-helper/arangodb"
 
               # Uncomment if builds need private https://github.com/arangodb/* modules:
               # git config --global url."https://${GITHUB_TOKEN}@github.com/arangodb/".insteadOf "https://github.com/arangodb/"
