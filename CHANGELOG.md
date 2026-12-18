@@ -1,6 +1,7 @@
 # ArangoDB Starter Changelog
 
 ## [master](https://github.com/arangodb-helper/arangodb/tree/master) (N/A)
+- Run `apk upgrade` when building the Docker image, so the Alpine 3.23 base gets the busybox, OpenSSL and zlib fixes the `alpine:3.23` tag does not have yet (CVE-2026-140044, CVE-2026-107494, CVE-2026-124709 and others)
 - Fix removing a starter from a cluster (`arangodb remove starter` and `POST /shutdown?mode=goodbye`): the master no longer waits forever for a cleaned out DB-Server, and the DB-Server and Coordinator are shut down and removed from the cluster. Bumps `github.com/arangodb/go-driver/v2` from v2.4.2 to v2.5.0.
 
 ## [v0.20.0](https://github.com/arangodb-helper/arangodb/tree/0.20.0) (2026-12-11)
